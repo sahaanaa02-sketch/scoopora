@@ -1,91 +1,18 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Check, Heart, ShoppingBag, X } from 'lucide-react'
+import { m as motion, useReducedMotion } from 'framer-motion'
+import { Check, Heart } from 'lucide-react'
 import { formatPrice, getProduct } from './catalogue'
-import { Button, Photo, ProductCard, Quantity } from './components'
+import { Button, ProductCard } from './components'
 import { cartQuote, COUPONS, DELIVERY_FEE, describeLine, normalizeCoupon, REWARDS, validateCheckout } from './shopping'
 import { useShopping } from './shopping-context'
+import { CartLines, ShopEmpty } from './cart-drawer'
 
 export const methodNames = { pickup: 'Store pickup', delivery: 'Home delivery' }
 export const orderDate = date => new Intl.DateTimeFormat('en-LK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Colombo' }).format(new Date(date))
 const demoNotice = 'This is a portfolio demonstration. No real order will be placed, no payment will be collected, and no products will be delivered.'
 function ShopHeading({ label, title, children }) {
   return <section className="page-title shop-title"><div className="wrap"><div className="eyebrow">{label}</div><h1>{title}</h1>{children && <p>{children}</p>}</div></section>
-}
-function ShopEmpty({ icon: Icon = ShoppingBag, title, children }) {
-  return <div className="wrap empty shop-empty"><Icon size={54} strokeWidth={1.4} aria-hidden="true" /><h2>{title}</h2><p>{children}</p><Button to="/menu">Explore Menu</Button></div>
-}
-export function CartLines({ lines, editable = false, drawer = false, snapshot = false, quote }) {
-  const { state, dispatch, notify } = useShopping()
-  return <ul className="cart-lines">{lines.map(line => {
-    const current = describeLine(line)
-    if (!current && !snapshot) return null
-    const item = current ?? { name: line.slug.replaceAll('-', ' '), summary: 'Archived catalogue item' }
-    const price = snapshot ? line.price : item.price
-    const savings = line.type === 'product' && line.slug === quote?.dailySlug ? quote.dailyDiscount : 0
-    return <li className="cart-line" key={line.id}>
-      {item.image ? <Photo name={item.image} alt={item.alt} /> : current ? <Photo name="rainbow" alt="Three scoops in a waffle cone" /> : <img src="/scoop.svg" alt="" />}
-      <div className="line-copy">
-        <h3>{line.type === 'product' && current ? <Link to={'/product/' + line.slug}>{item.name}</Link> : item.name}</h3>
-        <p>{item.summary}</p>
-        {!item.available && !snapshot && <p className="error">Unavailable</p>}
-        <strong>{formatPrice(price * line.quantity - savings)}</strong>{editable && <small>{formatPrice(price - savings / line.quantity)} each{Boolean(savings) && ' · Daily offer'}</small>}
-        {editable && <div className="line-actions">
-          {line.type !== 'product' && !drawer && <Link className="text-button" to={`${line.type === 'gift' ? '/gift-box-builder' : '/build-your-own'}?` + new URLSearchParams({ edit: line.id })}>{line.type === 'gift' ? 'Edit gift box' : 'Edit scoop'}</Link>}
-          <button className="text-button" aria-label={`Remove ${item.name}`} onClick={event => {
-            const row = event.currentTarget.closest('li')
-            const next = row.nextElementSibling ?? row.previousElementSibling
-            const target = next?.querySelector('.line-actions button') ?? row.closest('dialog')?.querySelector('.drawer-close') ?? document.querySelector('.section-line button')
-            target?.focus()
-            dispatch({ type: 'remove', id: line.id })
-            const cleared = state.lines.length === 1 && [state.coupon && 'coupon', state.reward && 'reward'].filter(Boolean).join(' and ')
-            notify(cleared ? `Removed from your cart. The empty cart’s ${cleared} was cleared. Your points are unchanged.` : 'Removed from your cart.')
-          }}>Remove</button>
-        </div>}
-      </div>
-      {editable ? <Quantity value={line.quantity} label={item.name + ' quantity'} onChange={quantity => dispatch({ type: 'quantity', id: line.id, quantity })} /> : <span className="line-qty">× {line.quantity}</span>}
-    </li>
-  })}</ul>
-}
-export function CartDrawer({ dialog, onClose }) {
-  const { state, toast, day } = useShopping()
-  const quote = cartQuote(state, 'pickup', day)
-  const reduced = useReducedMotion()
-  const closeButton = useRef(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const element = dialog.current
-    const observer = new MutationObserver(() => setVisible(element.open))
-    observer.observe(element, { attributes: true, attributeFilter: ['open'] })
-    return () => observer.disconnect()
-  }, [dialog])
-  useEffect(() => {
-    if (!visible) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    closeButton.current?.focus()
-    return () => { document.body.style.overflow = previous }
-  }, [visible])
-  function cycleFocus(event) {
-    if (event.key !== 'Tab') return
-    const controls = [...event.currentTarget.querySelectorAll('button:not(:disabled), a[href]')]
-    const first = controls[0]
-    const last = controls.at(-1)
-    if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
-      event.preventDefault()
-      const target = event.shiftKey ? last : first
-      target?.focus()
-    }
-  }
-  return <dialog className="cart-dialog" ref={dialog} aria-labelledby="drawer-title" onClose={onClose} onKeyDown={cycleFocus} onClick={event => { if (event.target === event.currentTarget) dialog.current.close() }}>
-    {visible && <motion.div className="drawer-inner" initial={reduced ? false : { x: '100%', opacity: .8 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: .25, ease: 'easeOut' }} onClick={event => { if (event.target.closest('a')) dialog.current.close() }}>
-      <header><div><div className="eyebrow">Sweet picks</div><h2 id="drawer-title">Your cart</h2></div><button ref={closeButton} className="icon-button drawer-close" aria-label="Close cart" onClick={() => dialog.current.close()}><X size={22} /></button></header>
-      <div className="drawer-content">{state.lines.length ? <CartLines lines={state.lines} editable drawer quote={quote} /> : <ShopEmpty title="Room for a scoop.">Your cart is waiting for something sweet.</ShopEmpty>}</div>
-      <div className="drawer-feedback" role="status" aria-atomic="true">{toast?.message.startsWith('Removed from your cart.') && toast.message}</div>
-      {state.lines.length > 0 && <footer className="drawer-footer"><div><strong>Products after discounts</strong><strong>{formatPrice(quote.total)}</strong></div><div className="actions"><Button secondary to="/cart">View Cart</Button><Button to="/checkout">Checkout</Button></div></footer>}
-    </motion.div>}
-  </dialog>
 }
 export function MoneySummary({ summary }) {
   return <dl className="money-list order-money">
@@ -164,6 +91,7 @@ export function Checkout() {
   const [fulfilment, setFulfilment] = useState(() => params.get('fulfilment') === 'delivery' ? 'delivery' : 'pickup')
   const [errors, setErrors] = useState({})
   const [failure, setFailure] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const quote = cartQuote(state, fulfilment, day)
   const rewardBlocked = Boolean(state.reward && !quote.pointsRedeemed && !quote.dailyDiscount)
   const ready = state.lines.length > 0 && !rewardBlocked && state.lines.every(line => describeLine(line)?.available)
@@ -172,7 +100,7 @@ export function Checkout() {
     const first = Object.keys(errors)[0]
     if (first) checkoutForm.current?.elements.namedItem(first)?.focus()
   }, [errors])
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     if (locking.current || !ready) return
     const form = event.currentTarget
@@ -181,9 +109,11 @@ export function Checkout() {
     const first = Object.keys(invalid)[0]
     if (first) return
     locking.current = true
-    const id = placeOrder(fulfilment, quote)
+    setSubmitting(true)
+    const id = await placeOrder(fulfilment, quote, state.lines)
     if (!id) {
       locking.current = false
+      setSubmitting(false)
       setFailure('The order could not be completed. Your cart or promotion may have changed. Review the latest totals and try again.')
       return
     }
@@ -206,7 +136,7 @@ export function Checkout() {
           {errors.acknowledgement && <p className="error" id="error-acknowledgement">{errors.acknowledgement}</p>}
         </fieldset>
         {(failure || !ready) && <p className="shop-error" role="alert">{failure || (rewardBlocked ? 'Remove the paused reward or update your cart before checkout.' : 'Remove unavailable products before placing a demo order.')}</p>}
-        <button className="button" type="submit" disabled={!ready}>Place Demo Order</button>
+        <button className="button" type="submit" disabled={!ready || submitting}>{submitting ? 'Placing Demo Order…' : 'Place Demo Order'}</button>
       </form><aside className="shop-summary"><h2>Order summary</h2><CartLines lines={state.lines} quote={quote} /><MoneySummary summary={quote} /><PromotionStatus quote={quote} checkout /><p className="shop-small">Earn {Math.floor((quote.subtotal - quote.discount) / 100)} points on this demo order.</p><Button secondary to="/cart">Back to Cart</Button></aside></div>
     </section>}
   </>

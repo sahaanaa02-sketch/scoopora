@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m as motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Gift, RotateCcw } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, FeatureHero, Quantity } from './components'
@@ -15,7 +15,8 @@ function GiftPreview({ gift }) {
   const style = packaging[gift.packaging]
   const columns = gift.flavours.length === 4 ? 2 : 3
   const rows = Math.ceil(gift.flavours.length / columns)
-  const label = `${boxSizes[gift.size].name}, ${style.name} packaging, ${gift.flavours.map(value => scoopFlavours[value]?.name || 'empty slot').join(', ')}${gift.card !== null ? ', with greeting card' : ''}`
+  const label = [boxSizes[gift.size].name, style.name + ' packaging', ...gift.flavours.map(value => scoopFlavours[value]?.name || 'empty slot'),
+    ...(gift.card !== null ? [occasions[gift.occasion].messages[gift.card]] : []), ...gift.extras.map(key => boxExtras[key].name)].join(', ')
   return <svg className="gift-preview" viewBox="0 0 440 417" role="img" aria-label={label}>
     <defs><pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 6v8M6 10h8" stroke="#fff7e9" strokeWidth="1.3" opacity=".72" /></pattern></defs>
     <circle cx="220" cy="200" r="173" fill="#fff7e7" />
@@ -33,6 +34,8 @@ function GiftPreview({ gift }) {
         <circle cy="3" r="30" fill="#634236" opacity=".2" />
         <circle r="29" fill="#fef8e9" stroke="#b88772" />
         <motion.circle r="24" animate={{ fill: flavour?.color ?? '#eddfd3' }} transition={{ duration: reduced ? 0 : .25 }} />
+        <path d="M-21 3a22 22 0 0 0 42 0" fill="none" stroke="#4a2c24" strokeOpacity=".13" strokeWidth="2" />
+        <path d="M-17-11q15-16 30-6" fill="none" stroke="#fff9eb" strokeOpacity=".7" strokeWidth="2" strokeLinecap="round" />
         {flavour && <><path d="M-16 2C-18-10-5-18 8-15M-9 10q8-11 19-7q7 4 3 11" fill="none" stroke={flavour.fleck} strokeOpacity=".44" strokeWidth="2" strokeLinecap="round" /><path d="M-11-9h2m6 4h3m6-7h2m5 5h2m-23 18h3m9 6h2" stroke={flavour.fleck} strokeWidth="2" strokeLinecap="round" /></>}
       </g>
     })}</g>

@@ -1,6 +1,15 @@
 ﻿# Scoopora
 
-**Happiness in Every Scoop.** Scoopora is a fictional Sri Lankan ice cream storefront and frontend portfolio project. Browse 36 desserts, build a custom ice cream, save favourites and complete a simulated checkout.
+**Happiness in Every Scoop.** Scoopora is a fictional Sri Lankan ice cream storefront and frontend portfolio project. Browse 36 desserts, build a custom ice cream, save favourites and complete a simulated checkout. The project demonstrates how a catalogue, customization builders, promotions, rewards and order history can share a consistent shopping flow in a client-rendered app.
+
+![Scoopora homepage in Chrome with the strawberry and vanilla ice cream hero](docs/storefront.webp)
+
+<details>
+<summary>See the ice cream builder</summary>
+
+![Scoopora builder showing a two-scoop waffle cone and the topping choices](docs/scoop-builder.webp)
+
+</details>
 
 ## Brand identity
 
@@ -21,6 +30,8 @@ npm run preview
 The Vite production build writes to `dist/`. The included Vercel rewrite supports direct loading of React Router URLs on Vercel.
 
 ## Storefront
+
+Public storefront routes are `/`, `/menu`, `/product/:slug`, `/about` and `/contact`. Unknown paths and product slugs use the Scoopora recovery page.
 
 - **Home** includes a dismissible seasonal announcement, sticky navigation, hero, highlights, dessert categories, popular flavours, a link to the builder, curated best sellers, seasonal collection, story, browsing steps, celebrations, FAQs, final menu link and footer.
 - **Menu** combines case-insensitive search, category, flavour, min/max price, featured and seasonal filters. Sorting and filters use shareable URL parameters.
@@ -66,7 +77,9 @@ Each scoop costs LKR 250. Base and add-on prices appear beside the options. Iden
 
 LocalStorage key `scoopora.shopping` uses schema version 2. It keeps `lines`, `wishlist`, `coupon` and up to 50 non-personal `orders`, and adds `reward` plus a `loyalty` object with available and lifetime balances, recent activity and settled order IDs. Version 1 data is validated and migrated on load. Only retained historical snapshots contribute migrated points, once per unique order. The lifetime balance and settlement IDs survive eviction of older order summaries.
 
-Cart prices derive from the current catalogue and builder rules. Snapshots keep checkout prices and discounts. Invalid data is ignored, and changes remain in memory if storage is unavailable. LocalStorage is browser-local, user-editable and unsuitable for real financial transactions or production loyalty accounting. Concurrent tabs can overwrite each other’s state. Clearing browser data removes the records, and there is no cross-device sync. A historical custom line may become unreadable if a future release removes an option it needs.
+Cart prices derive from the current catalogue and builder rules. Snapshots keep checkout prices and discounts. Invalid data is ignored. Unsupported storage versions are left untouched, and the storefront explains when changes are only in memory.
+
+Tabs listen for storage changes and compare the persisted record before writing. A stale action is rejected when a newer record is detected, and the storefront asks the customer to review and retry. Checkout compares the exact cart and quote and uses a browser Web Lock where available. Simultaneous ordinary writes can still race because LocalStorage has no atomic compare-and-set. Browser storage is user-editable, local to one origin and profile, and unsuitable for real transactions or production loyalty accounting. Clearing browser data removes the records. Removing a builder option in a future release may make snapshots that reference it unreadable.
 
 Checkout and party enquiry fields are held in their forms for validation. Names, emails, phone numbers, addresses, delivery instructions and optional enquiry messages are neither transmitted nor written to app storage. Gift cards store a preset selection index. There are no actual charges, orders, bookings, deliveries or pickup locations. The scoop and gift previews are original SVG illustrations.
 
@@ -74,11 +87,37 @@ Run `npm test` for the catalogue, shopping and persistence suites and `npm run b
 
 ## Stack and structure
 
-React and JavaScript run on Vite, with React Router, Tailwind CSS, Framer Motion, Lucide React, Fontsource and Vitest. The catalogue lives in `src/catalogue.js`, shared presentation in `src/components.jsx`, pages in `src/pages.jsx`, and routing and layout in `src/main.jsx`. The visual system is in `src/styles.css`. Local imagery and SVG branding live in `public/`.
+React and JavaScript run on Vite with React Router, Tailwind CSS, Framer Motion, Lucide React, Fontsource and Vitest.
+
+| Area | Implementation |
+| --- | --- |
+| Storefront and routing | `src/home.jsx`, `src/pages.jsx`, `src/main.jsx` and `src/route-shell.jsx` |
+| Catalogue and commerce | `src/catalogue.js`, `src/shopping.js`, `src/shopping-context.jsx` and `src/shopping-storage.js` |
+| Shared UI and checkout | `src/components.jsx`, `src/cart-drawer.jsx` and `src/shopping-pages.jsx` |
+| Builders and engagement | `src/builder.jsx`, `src/discovery.jsx`, `src/celebrations.jsx` and `src/rewards-orders.jsx` |
+
+Secondary screens load by route. Photos reserve space before decoding, and the hero has separate responsive sources. Scoop textures use reusable SVG patterns. The four local WOFF2 files retain the existing Fredoka and Poppins typography.
+
+### Release build measurements
+
+| Vite output | Before final polish | After final polish |
+| --- | ---: | ---: |
+| Entry JavaScript, minified | 496.20 kB | 419.07 kB |
+| Entry JavaScript, gzip | 160.51 kB | 137.97 kB |
+| CSS, minified | 38.73 kB | 39.48 kB |
+| CSS, gzip | 9.96 kB | 10.09 kB |
+
+These are production build sizes, rather than measurements of loading speed on a deployed site.
 
 ## Asset sources
 
-The original hero and the 16 dessert, ingredient and preparation images in `public/images/` were generated for Scoopora with OpenAI ImageGen. No third-party stock imagery or commercial branding was used. The images are optimized local WebP files. Many catalogue items share representative photography by dessert type or flavour. The SVG mark and wordmark were created for this project. See [LICENSE](LICENSE) for project licensing. Fredoka and Poppins are supplied by Fontsource under the SIL Open Font License, with notices in the installed font packages.
+The original hero and the 16 dessert, ingredient and preparation images in `public/images/` were generated for Scoopora with OpenAI ImageGen and stored as local WebP files. Many catalogue items share representative photography by dessert type or flavour. The SVG branding and the 1200 × 630 sharing card are original compositions using the existing mark, fonts and hero photo. The README screenshots were captured from the local production build in Chrome. Fredoka and Poppins are supplied by Fontsource under the SIL Open Font License, with notices in the installed font packages. [Project license](LICENSE)
+
+## Deployment preparation
+
+Use the Vite preset, repository root `.`, Node.js 24.x, install command `npm ci`, build command `npm run build`, and output directory `dist`. No environment variables are required. The included `vercel.json` sets the install and build commands, output, SPA fallback, and `X-Robots-Tag` headers for browser-local routes. After deploying, verify a direct product URL and confirm the robots header on checkout and order pages. [Vercel Vite deployment documentation](https://vercel.com/docs/frameworks/frontend/vite)
+
+Once the actual production URL is known, set the two share-image tags in `index.html` (`og:image` and `twitter:image`) to the absolute HTTPS URL ending in `/social-card.jpg`. Add an absolute homepage `og:url` and the real live-demo link in this README at that point. The shared HTML shell exposes default metadata to crawlers that do not execute JavaScript. Client-side titles and descriptions update by route, but per-route social previews and HTTP-level 404s would require prerendering or server routing.
 
 ## Demonstration limits and roadmap
 

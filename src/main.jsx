@@ -1,22 +1,19 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig, m as motion } from 'framer-motion'
 import { ArrowRight, ChevronDown, Heart, Search, ShoppingBag, Menu, X } from 'lucide-react'
-import '@fontsource-variable/fredoka'
-import '@fontsource/poppins/latin-400.css'
-import '@fontsource/poppins/latin-500.css'
-import '@fontsource/poppins/latin-600.css'
 import './styles.css'
 import { categories, menuUrl } from './catalogue'
 import { Button, DailyFeature } from './components'
-import { Home, MenuPage, Product, About, Contact, NotFound } from './pages'
-import { Builder } from './builder'
-import { CartDrawer, CartPage, Checkout, OrderConfirmation, Wishlist } from './shopping-pages'
+import { Home } from './home'
+import { CartDrawer } from './cart-drawer'
 import { ShoppingProvider, useShopping } from './shopping-context'
 import { discoverLinks } from './engagement'
+import { PageErrorBoundary, RouteMetadata, RoutePosition } from './route-shell'
 import './shopping.css'
 import './engagement.css'
+import './polish.css'
 
 const GiftBuilder = lazy(() => import('./celebrations').then(module => ({ default: module.GiftBuilder })))
 const PartyOrders = lazy(() => import('./celebrations').then(module => ({ default: module.PartyOrders })))
@@ -24,6 +21,16 @@ const OrderHistory = lazy(() => import('./rewards-orders').then(module => ({ def
 const Rewards = lazy(() => import('./rewards-orders').then(module => ({ default: module.Rewards })))
 const FlavourFinder = lazy(() => import('./discovery').then(module => ({ default: module.FlavourFinder })))
 const Mystery = lazy(() => import('./discovery').then(module => ({ default: module.Mystery })))
+const Builder = lazy(() => import('./builder').then(module => ({ default: module.Builder })))
+const MenuPage = lazy(() => import('./pages').then(module => ({ default: module.MenuPage })))
+const Product = lazy(() => import('./pages').then(module => ({ default: module.Product })))
+const About = lazy(() => import('./pages').then(module => ({ default: module.About })))
+const Contact = lazy(() => import('./pages').then(module => ({ default: module.Contact })))
+const NotFound = lazy(() => import('./pages').then(module => ({ default: module.NotFound })))
+const CartPage = lazy(() => import('./shopping-pages').then(module => ({ default: module.CartPage })))
+const Wishlist = lazy(() => import('./shopping-pages').then(module => ({ default: module.Wishlist })))
+const Checkout = lazy(() => import('./shopping-pages').then(module => ({ default: module.Checkout })))
+const OrderConfirmation = lazy(() => import('./shopping-pages').then(module => ({ default: module.OrderConfirmation })))
 
 const links = [['/', 'Home'], ['/menu', 'Menu'], ['/build-your-own', 'Build Your Own'], ['/about', 'About Us'], ['/contact', 'Contact']]
 function Brand() {
@@ -85,18 +92,19 @@ function Footer() {
   return <footer><div className="wrap footer-grid"><div><Brand /><p>Happiness in Every Scoop.</p><p>Scoopora is a fictional ice cream storefront. Prices and recipes are illustrative.</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}<Link to="/wishlist">Wishlist</Link><Link to="/cart">Cart</Link></nav><nav aria-label="Product categories"><h2>On the menu</h2>{categories.map(([id, name]) => <Link key={id} to={menuUrl({ category: id })}>{name}</Link>)}</nav><nav aria-label="Discover Scoopora"><h2>Discover</h2>{discoverLinks.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</nav></div><div className="wrap copyright">© {new Date().getFullYear()} Scoopora</div></footer>
 }
 function Layout() {
-  const { pathname, hash } = useLocation()
-  useEffect(() => {
-    if (hash === '#product-search') {
-      document.getElementById('product-search')?.focus()
-    } else {
-      window.scrollTo(0, 0)
-    }
-  }, [pathname, hash])
-  return <><a className="skip" href="#main">Skip to content</a><Header /><main id="main" tabIndex={-1}><motion.div key={pathname} initial={{ opacity: .85 }} animate={{ opacity: 1 }} transition={{ duration: .22 }}><Suspense fallback={<p className="wrap section" role="status">Loading…</p>}><Outlet /></Suspense></motion.div></main><Footer /></>
+  const { pathname } = useLocation()
+  const positions = useRef(new Map())
+  const previous = useRef(null)
+  const { storageMessage } = useShopping()
+  return <><a className="skip" href="#main">Skip to content</a><RouteMetadata /><Header /><main id="main" tabIndex={-1}>
+    {storageMessage && <div className="wrap storage-notice" role="status">{storageMessage}</div>}
+    <PageErrorBoundary key={pathname}><Suspense fallback={<div className="wrap route-loading" role="status"><img src="/scoop.svg" width="38" height="38" alt="" />Loading your scoop…</div>}>
+      <Outlet /><RoutePosition positions={positions} previous={previous} />
+    </Suspense></PageErrorBoundary>
+  </main><Footer /></>
 }
 createRoot(document.getElementById('root')).render(
-  <MotionConfig reducedMotion="user"><BrowserRouter><ShoppingProvider><Routes><Route element={<Layout />}>
+  <PageErrorBoundary><LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><BrowserRouter><ShoppingProvider><Routes><Route element={<Layout />}>
     <Route index element={<Home />} /><Route path="menu" element={<MenuPage />} />
     <Route path="product/:slug" element={<Product />} /><Route path="about" element={<About />} />
     <Route path="contact" element={<Contact />} /><Route path="*" element={<NotFound />} />
@@ -106,5 +114,5 @@ createRoot(document.getElementById('root')).render(
     <Route path="flavour-finder" element={<FlavourFinder />} /><Route path="mystery-scoop" element={<Mystery />} />
     <Route path="flavour-of-the-day" element={<DailyFeature />} /><Route path="rewards" element={<Rewards />} />
     <Route path="gift-box-builder" element={<GiftBuilder />} /><Route path="party-orders" element={<PartyOrders />} /><Route path="orders" element={<OrderHistory />} />
-  </Route></Routes></ShoppingProvider></BrowserRouter></MotionConfig>,
+  </Route></Routes></ShoppingProvider></BrowserRouter></MotionConfig></LazyMotion></PageErrorBoundary>,
 )

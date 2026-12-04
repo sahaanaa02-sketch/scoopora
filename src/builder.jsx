@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m as motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, RotateCcw, ShoppingBag } from 'lucide-react'
 import { formatPrice } from './catalogue'
 import { addOns, bases, blankCustom, customBreakdown, customDetails, customPrice, normalizeCustom, scoopFlavours, SCOOP_PRICE } from './shopping'
@@ -17,14 +17,20 @@ function Scoop({ flavour, prefix, index, top, custom }) {
   const { color, fleck } = scoopFlavours[flavour || 'vanilla']
   const paint = prefix + 'paint' + index + flavour
   const clip = prefix + 'clip' + index + flavour
+  const texture = prefix + 'texture' + index + flavour
   return <motion.g initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} style={{ transformOrigin: '0px 0px' }}>
     <defs>
       <radialGradient id={paint} cx="32%" cy="23%" r="77%"><stop offset="0" stopColor="#fff" stopOpacity=".65" /><stop offset=".42" stopColor={color} /><stop offset="1" stopColor={fleck} /></radialGradient>
       <clipPath id={clip}><path d={scoopShape} /></clipPath>
+      <pattern id={texture} width="37" height="29" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+        <path d="M4 4h1m16 4h2m4 14h2M8 21h3m25 6h1m-3-16h1m-20 3h1" stroke={fleck} opacity=".35" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M9 7h2m12 9h1m-9 12h2m14-24h1" stroke="#fff4dd" opacity=".46" strokeWidth="1.7" strokeLinecap="round" />
+      </pattern>
     </defs>
     <path d={scoopShape} fill={`url(#${paint})`} stroke={fleck} strokeWidth="1.3" />
     <g clipPath={`url(#${clip})`}>
-      {Array.from({ length: 125 }, (_, n) => <ellipse key={n} cx={(n * 71) % 150 - 75} cy={(n * 137) % 100 - 56} rx={.6 + (n % 7) * .43} ry={.5 + (n % 5) * .37} transform={`rotate(${n * 29 % 180} ${(n * 71) % 150 - 75} ${(n * 137) % 100 - 56})`} fill={n % 3 ? fleck : '#fff4dd'} opacity={n % 5 === 0 ? .63 : .23} />)}
+      <path d={scoopShape} fill={`url(#${texture})`} />
+      <path d="M-73 18Q-40 43-8 33T72 22" fill="none" stroke={fleck} strokeOpacity=".21" strokeWidth="9" />
       <path d="M-64 5Q-36-5-26 0T5-3M-48 26Q-21 16 0 21T51 18M12-40Q38-35 51-17" fill="none" stroke="#fff1dc" strokeOpacity=".42" strokeWidth="2.8" />
       {top && custom.sauces.map((id, i) => <path key={id} d={i ? 'M-52-32Q-34-12-28 8T-3 8T21 12T56-15' : 'M-68-18Q-50-6-44-23T-18-22T11-25T34-16T64-29'} fill="none" stroke={sauceColors[id]} strokeWidth="7" strokeLinecap="round" opacity=".91" />)}
       {top && custom.toppings.flatMap((id, i) => Array.from({ length: 7 }, (_, j) => {
@@ -58,7 +64,7 @@ export function IceCreamPreview({ custom }) {
       {custom.extras.includes('chocolate-wafer') && <rect x="37" y="-49" width="14" height="75" rx="4" fill="#794033" stroke="#4a2c24" transform="rotate(20)" />}
     </g>
     {custom.scoops.map((id, i) => <g key={i} transform={`translate(${170 + (i % 2 ? 7 : 0)} ${221 - i * 56}) scale(${1 - i * .065})`} opacity={id ? 1 : .55}>
-      <AnimatePresence mode="popLayout" initial={false}><Scoop key={id} flavour={id} prefix={uid} index={i} top={i === custom.scoops.length - 1} custom={custom} /></AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}><Scoop key={id} flavour={id} prefix={uid} index={i} top={i === custom.scoops.length - 1} custom={custom} /></AnimatePresence>
     </g>)}
     <g transform={`translate(170 ${topY - 43})`}>
       {custom.extras.includes('cream') && <path d="M-25 7Q-32-4-15-8Q-23-16-6-19Q-10-26 4-32Q2-25 12-22Q26-16 17-10Q33-5 25 7Z" fill="#fff7e9" stroke="#d9a886" strokeWidth="2" />}
@@ -122,7 +128,7 @@ function BuilderForm({ line, preset }) {
   return <>
     <section className="page-title shop-title"><div className="wrap"><div className="eyebrow">The Scoopora ice cream builder</div><h1>{line ? 'Edit your custom scoop.' : 'Your scoop. Your rules.'}</h1><p>Mix your favourite flavours, layer the toppings and make a dessert that’s yours.</p></div></section>
     <div className="wrap section builder-layout">
-      <aside className="scoop-studio" aria-label="Your scoop preview and price">
+      <aside className="scoop-studio" id="scoop-preview" aria-label="Your scoop preview and price">
         <div className="studio-art"><span className="eyebrow">Your creation</span><IceCreamPreview custom={custom} /></div>
         <div className="studio-summary"><dl className="money-list">{customBreakdown(custom).map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{formatPrice(amount)}</dd></div>)}</dl><p>Per ice cream <strong>{formatPrice(price)}</strong></p></div>
       </aside>

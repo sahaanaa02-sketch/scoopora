@@ -34,10 +34,19 @@ Scoopora is a fictional ice cream storefront for exploring polished, accessible 
 - Migrate the Phase 2 LocalStorage schema to version 2 while retaining valid cart, wishlist, coupon and order records. Only retained historical orders contribute migrated points. Validate stored references and preserve balances when old summaries expire. Checkout and party personal information remain transient. Device-local data is user-editable and unsuitable for production transactions or loyalty accounting.
 - Add Discover navigation and homepage links while preserving shared components, branding and the existing storefront. Acceptance includes automated rules and migration tests, a production build, Chrome verification at the seven specified widths and regression checks.
 
-## Phase 4 — Release Refinement
+## Phase 4 — Final Polish and Deployment Preparation
 
-- Review visual consistency and content across routes. Audit keyboard and screen reader use, contrast and reduced motion.
-- Optimize imagery, fonts and bundles. Extend regression and cross-browser testing.
-- Verify production routing and deploy when authorized.
+**Status:** Complete for the portfolio release. Deployment awaits authorization and a production URL.
+
+- Retain the storefront, both builders, promotions, points, simulated checkout and order history. Improve the homepage’s shopping entry points, compact-landscape layouts, builder SVGs, validation focus, browser-back scroll restoration and recoverable error states.
+- Load secondary routes on demand, use a smaller motion feature set, reserve image space, and ship only the WOFF2 font files used by the English storefront.
+- Keep the existing version 2 schema. Listen for cross-tab changes, reject detected stale writes, and use a Web Lock for checkout where supported. Browser-only storage remains best-effort, and concurrent ordinary writes can still race.
+- Add route-specific client metadata, branded sharing artwork and noindex rules for private demo routes. Use Vite output in `dist` with Vercel SPA rewrites. Deployment remains a separate authorized step.
+- Release checks cover automated business and storage regressions, production build, keyboard and responsive journeys, automated accessibility checks, privacy, and a local production preview. Automated scans cannot establish WCAG conformance. Actual Safari, physical-device and assistive-technology testing remain separate manual checks.
+- Verification passed all 98 Vitest tests, including the 89 existing tests, the production build and the Git whitespace check. Chrome exercised 20 route states at 320, 375, 390, 768, 1024, 1440 and 1920 pixels, plus 667 × 375 and 844 × 390 landscape. Journey checks covered the existing storefront, both builders, promotion rollover, rewards, checkout, history, reorder, migration, storage coordination and privacy. Axe reported zero violations in the scanned route and interaction states.
+
+## Future production considerations
+
+The portfolio intentionally excludes accounts, a server-authoritative basket or loyalty ledger, payment credentials, real fulfilment, booking, delivery tracking and analytics. A commercial release would need transactional order and rewards storage, verified ingredient and availability data, accessibility testing with assistive technology, and prerendered or server-rendered public pages if per-route indexing is required.
 
 All phases describe a demonstration. Authentication, a backend, a database and real payments are outside the planned storefront scope.

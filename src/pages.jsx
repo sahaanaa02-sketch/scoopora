@@ -1,46 +1,10 @@
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Heart, IceCreamCone, Sparkles, Stars } from 'lucide-react'
-import { categories, flavours, flavourOptions, products, getProduct, relatedProducts, filterProducts, menuUrl, validateContact } from './catalogue'
-import { Button, DailyFeature, FAQ, Heading, Photo, ProductCard, ProductPrice, ProductShopping, Reveal } from './components'
+import { ArrowRight } from 'lucide-react'
+import { flavourOptions, categories, getProduct, relatedProducts, filterProducts, menuUrl, validateContact } from './catalogue'
+import { Button, FAQ, Heading, Photo, ProductPrice, ProductShopping } from './components'
+import { CardGrid, Editorial, highlights } from './home'
 
-const highlights = [[IceCreamCone, 'Flavourful creations'], [Sparkles, 'Endless combinations'], [Heart, 'Made for sweet moments'], [Stars, 'A scoop for every mood']]
-const favourites = ['strawberry-swirl-cone', 'chocolate-fudge-sundae', 'pistachio-dream']
-const steps = [['Discover your favourite flavour', 'Start with a familiar favourite or explore a new flavour.'], ['Customize your perfect scoop', 'Choose a cone or cup and finish it with the toppings you love.'], ['Complete your demo order', 'Try a simulated checkout with pickup or delivery.']]
-function CardGrid({ items }) {
-  return <div className="product-grid">{items.map(product => <ProductCard key={product.id} product={product} />)}</div>
-}
-function CategoryLinks({ items = categories }) {
-  return <div className="category-grid">{items.map(([id, name, image, , color]) => <Link key={id} className="category" style={{ '--tile': color }} to={menuUrl({ category: id })}>
-    <Photo name={image} alt="" /><span>{name}<ArrowRight size={17} /></span>
-  </Link>)}</div>
-}
-function Editorial({ image, alt, label, title, children, className = '' }) {
-  return <Reveal className={`wrap editorial ${className}`}><div className="editorial-photo"><Photo name={image} alt={alt} /></div><div className="editorial-copy"><Heading label={label} title={title} />{children}</div></Reveal>
-}
-export function Home() {
-  const reduced = useReducedMotion()
-  return <>
-    <section className="hero"><div className="hero-visual"><Photo name="hero" alt="Strawberry and vanilla ice cream in a waffle cone surrounded by strawberries" eager /><span className="hero-spark" aria-hidden="true">✧</span></div><div className="wrap hero-layout"><motion.div className="hero-copy" initial={reduced ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .55 }}>
-      <div className="eyebrow hero-label"><Sparkles size={16} /> Happiness in Every Scoop</div>
-      <h1>Life is sweeter<br />with a <em>scoop.</em></h1>
-      <p>Discover delicious flavours, delightful combinations and a little happiness in every bite.</p>
-      <div className="actions"><Button to="/menu">Explore Our Menu</Button><Button secondary to="/about">Discover Our Story</Button></div>
-    </motion.div></div><svg className="hero-wave" viewBox="0 0 1440 45" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17C136 70 302 8 453 18s226 31 379 8 250-22 366-1 179 9 242-10v30H0Z" /></svg></section>
-    <section aria-label="The Scoopora experience" className="highlights"><ul className="wrap">{highlights.map(([Icon, label]) => <li key={label}><Icon size={22} aria-hidden="true" />{label}</li>)}</ul></section>
-    <Reveal className="wrap section"><Heading label="The dessert menu" title="What are you craving?">From a simple scoop to something made for sharing.</Heading><CategoryLinks /></Reveal>
-    <Reveal className="flavours section"><div className="wrap"><Heading label="Popular flavours" title="Meet the scoop lineup." /><div className="flavour-grid">{flavours.map(([id, name, color]) => <Link style={{ background: color }} key={id} to={menuUrl({ flavour: id })}><Photo name={id} alt="" /><span>{name}<ArrowRight size={15} /></span></Link>)}</div><DailyFeature preview /><div className="actions"><Button secondary to="/flavour-finder">Find My Flavour</Button><Button secondary to="/mystery-scoop">Surprise Me</Button></div></div></Reveal>
-    <Editorial image="rainbow" alt="Three colourful scoops in a crisp waffle cone" title="Build your own scoop." label="The ice cream builder" className="builder"><p>Stack your favourite flavours in a waffle cone and finish with berries, cookie crumbs or fudge. See your creation take shape as you go.</p><Button to="/build-your-own">Build Your Own</Button></Editorial>
-    <Reveal className="wrap section"><Heading label="Featured picks" title="Scoopora best sellers.">Three desserts selected to show off the menu.</Heading><CardGrid items={favourites.map(getProduct)} /></Reveal>
-    <Editorial image="seasonal" alt="A sundae topped with mango and bright fruit" label="Seasonal collection" title="A taste of sunshine." className="seasonal"><p>Juicy mango and bright tropical flavours make this collection feel like the first day of summer.</p><Button to={menuUrl({ seasonal: '1' })}>See the Seasonal Menu</Button></Editorial>
-    <Editorial image="process" alt="Hands scooping ice cream from a steel tub" label="Our story" title="A little joy goes a long way." className="story"><p>Scoopora is a fictional dessert shop built around the small pleasure of picking a flavour, sharing a cone and making an ordinary day a little sweeter.</p><Button secondary to="/about">Read Our Story</Button></Editorial>
-    <Reveal className="steps section"><div className="wrap"><Heading label="How it works" title="Find your next favourite." /><ol>{steps.map(([title, description]) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}</ol></div></Reveal>
-    <Editorial image="cake" alt="A layered strawberry ice cream celebration cake" label="Parties and celebrations" title="Make room for dessert." className="celebrate"><p>Explore party packages or fill a box of mini tubs with flavours worth sharing.</p><div className="actions"><Button to="/party-orders">Plan a Party</Button><Button secondary to="/gift-box-builder">Build a Gift Box</Button></div></Editorial>
-    <Reveal className="wrap section faq-section"><Heading label="Good to know" title="A few scoop questions." /><FAQ /></Reveal>
-    <section className="final-cta"><div className="wrap"><h2>Your next favourite scoop is waiting.</h2><p>Earn Scoop Rewards points with every completed demo order.</p><div className="actions home-final-actions"><Button to="/menu">Explore Menu</Button><Button secondary to="/rewards">Explore Scoop Rewards</Button></div></div></section>
-  </>
-}
 function ProductFilters({ params, update }) {
   const field = key => ({ value: params.get(key) ?? '', onChange: event => update(key, event.target.value, key === 'q' || key === 'min' || key === 'max') })
   return <form className="filters" onSubmit={event => event.preventDefault()}>
@@ -82,6 +46,11 @@ const contactFields = [['name', 'Name'], ['email', 'Email'], ['subject', 'Subjec
 export function Contact() {
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const contactForm = useRef(null)
+  useLayoutEffect(() => {
+    const first = Object.keys(errors)[0]
+    if (first) contactForm.current?.elements.namedItem(first)?.focus()
+  }, [errors])
   function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
@@ -89,12 +58,11 @@ export function Contact() {
     const invalid = Object.keys(next)
     setErrors(next)
     setSubmitted(invalid.length === 0)
-    if (invalid.length) form.elements.namedItem(invalid[0])?.focus()
-    else form.reset()
+    if (!invalid.length) form.reset()
   }
-  return <><section className="page-title"><div className="wrap"><div className="eyebrow">✦ &nbsp; Contact and FAQs</div><h1>Let’s talk scoops.</h1><p>Flat whites and fudge are optional. Ice cream questions are welcome.</p></div></section><section className="wrap section contact-grid"><form onSubmit={submit} noValidate><h2>Try the contact form</h2><p>This form runs in your browser. Details you enter stay in the form and are cleared when you complete it.</p>{contactFields.map(([key, label]) => {
+  return <><section className="page-title"><div className="wrap"><div className="eyebrow">✦ &nbsp; Contact and FAQs</div><h1>Let’s talk scoops.</h1><p>Flat whites and fudge are optional. Ice cream questions are welcome.</p></div></section><section className="wrap section contact-grid"><form ref={contactForm} onSubmit={submit} noValidate><h2>Try the contact form</h2><p>This form runs in your browser. Details you enter stay in the form and are cleared when you complete it.</p>{contactFields.map(([key, label]) => {
     const Field = key === 'message' ? 'textarea' : 'input'
-    return <label key={key} htmlFor={key}>{label}<Field name={key} id={key} type={key === 'email' ? 'email' : undefined} autoComplete={key === 'name' || key === 'email' ? key : undefined} required aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? key + '-error' : undefined} onChange={() => { if (submitted) setSubmitted(false) }} />{errors[key] && <span className="error" id={key + '-error'}>{errors[key]}</span>}</label>
+    return <div className="contact-field" key={key}><label htmlFor={key}>{label}</label><Field name={key} id={key} type={key === 'email' ? 'email' : undefined} autoComplete={key === 'name' || key === 'email' ? key : undefined} required aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? key + '-error' : undefined} onChange={() => { if (submitted) setSubmitted(false) }} />{errors[key] && <span className="error" id={key + '-error'}>{errors[key]}</span>}</div>
   })}<button className="button" type="submit">Complete Demo Form <ArrowRight size={17} /></button><div role="status">{submitted && <p className="notice">Demo form completed. No message was sent.</p>}</div></form><aside><Heading label="Store information" title="A fictional scoop shop." /><p>Scoopora is an online portfolio demonstration inspired by Sri Lankan flavours. All prices are shown in LKR. The storefront has no physical location or customer service channel.</p><Photo name="gift" alt="An illustrated gift box filled with ice cream tubs" /></aside></section><section className="wrap section faq-section"><Heading label="Good to know" title="Frequently asked questions." /><FAQ /></section></>
 }
 export function NotFound({ product = false }) {

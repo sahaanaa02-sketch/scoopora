@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { emptyShopping, loadShopping, migrateShopping, saveShopping, shoppingReducer, quoteSignature } from './shopping'
+import { cartSignature, emptyShopping, quoteSignature, STORAGE_KEY } from './shopping'
 import { localDateKey } from './engagement'
+import { readShopping, refreshShopping, updateShopping, upgradeShopping } from './shopping-storage'
 
 const ShoppingContext = createContext(null)
 export function useLocalDay() {
@@ -25,12 +26,24 @@ function localStorageOrNull() {
   try { return window.localStorage } catch { return null }
 }
 export function ShoppingProvider({ children }) {
-  const [state, setState] = useState(() => loadShopping(localStorageOrNull()))
-  const latest = useRef(state)
+  const [record, setRecord] = useState(() => readShopping(localStorageOrNull()))
+  const latest = useRef(record)
   const [toast, setToast] = useState(null)
-  const [storageWarning, setStorageWarning] = useState(false)
   const day = useLocalDay()
-  useEffect(() => { if (!migrateShopping(localStorageOrNull())) setStorageWarning(true) }, [])
+  function publish(next) {
+    if (next === latest.current) return
+    latest.current = next
+    setRecord(next)
+  }
+  useEffect(() => {
+    publish(upgradeShopping(localStorageOrNull(), latest.current))
+    function sync(event) {
+      const storage = localStorageOrNull()
+      if (event.storageArea === storage && (event.key === null || event.key === STORAGE_KEY)) publish(refreshShopping(storage, latest.current))
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
   function notify(message) {
     setToast({ message })
   }
@@ -40,19 +53,23 @@ export function ShoppingProvider({ children }) {
     return () => clearTimeout(timer)
   }, [toast])
   function dispatch(action) {
-    const current = latest.current
-    const next = shoppingReducer(current, { day: localDateKey(), ...action })
-    if (next === current) return false
-    latest.current = next
-    setState(next)
-    setStorageWarning(!saveShopping(localStorageOrNull(), next))
-    return true
+    const result = updateShopping(localStorageOrNull(), latest.current, { day: localDateKey(), ...action })
+    publish(result.record)
+    return result.applied
   }
-  function placeOrder(fulfilment, quote) {
+  async function placeOrder(fulfilment, quote, lines) {
     const id = 'DEMO-' + crypto.randomUUID()
-    return dispatch({ type: 'order', id, date: new Date().toISOString(), fulfilment, expectedQuote: quoteSignature(quote) }) ? id : null
+    const submit = () => dispatch({
+      type: 'order', id, date: new Date().toISOString(), fulfilment,
+      expectedQuote: quoteSignature(quote), expectedCart: cartSignature(lines),
+    }) ? id : null
+    try {
+      return navigator.locks ? await navigator.locks.request('scoopora.demo-checkout', submit) : submit()
+    } catch {
+      return null
+    }
   }
-  return <ShoppingContext.Provider value={{ state, dispatch, notify, placeOrder, storageWarning, toast, day }}>
+  return <ShoppingContext.Provider value={{ state: record.state, dispatch, notify, placeOrder, storageMessage: record.message, storageWarning: record.unsaved, toast, day }}>
     {children}
     <div className="shop-toast" role="status" aria-atomic="true">{toast && <span key={toast.message}>{toast.message}</span>}</div>
   </ShoppingContext.Provider>

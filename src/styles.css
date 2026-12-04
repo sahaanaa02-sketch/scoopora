@@ -14,7 +14,7 @@
 body { margin: 0; min-width: 280px; }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; }
-img { display: block; width: 100%; }
+img { display: block; width: 100%; height: auto; }
 p { margin: 0 0 1rem; }
 p:last-child { margin-bottom: 0; }
 h1,h2,h3 { margin: 0; font-family: var(--font-display); font-weight: 570; line-height: 1.02; letter-spacing: -.025em; overflow-wrap: anywhere; }

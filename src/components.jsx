@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Heart, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react'
 import { formatPrice } from './catalogue'
 import { MAX_QUANTITY } from './shopping'
@@ -12,7 +12,19 @@ export function Button({ to, children, className = '', secondary = false, state 
 }
 export function Photo({ name, alt, eager = false, className = '' }) {
   const hero = name === 'hero'
-  return <img className={className} src={`/images/${name}.webp`} srcSet={hero ? '/images/hero-small.webp 760w, /images/hero.webp 1450w' : undefined} sizes={hero ? '(max-width: 760px) 100vw, 51vw' : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : undefined} />
+  return <img className={className} src={`/images/${name}.webp`}
+    width={hero ? 1450 : 308} height={hero ? 967 : 308}
+    srcSet={hero ? '/images/hero-small.webp 760w, /images/hero.webp 1450w' : undefined}
+    sizes={hero ? '(max-width: 760px) 100vw, 51vw' : undefined}
+    alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={hero ? 'high' : undefined}
+    onError={event => {
+      const img = event.currentTarget
+      if (img.getAttribute('src') === '/scoop.svg') return
+      img.removeAttribute('srcset')
+      img.src = '/scoop.svg'
+      img.alt = alt ? `Image unavailable for ${alt.charAt(0).toLowerCase() + alt.slice(1)}` : ''
+      img.classList.add('photo-fallback')
+    }} />
 }
 export function Heading({ label, title, children }) {
   return <div className="section-heading"><div className="eyebrow">✦ &nbsp; {label}</div><h2>{title}</h2>{children && <p>{children}</p>}</div>
@@ -38,10 +50,10 @@ export function Quantity({ label, value, onChange }) {
 function WishButton({ product, labelled = false }) {
   const { state, dispatch, notify } = useShopping()
   const saved = state.wishlist.includes(product.slug)
-  return <button type="button" className={labelled ? 'button secondary' : 'wish-button icon-button'} aria-pressed={saved} aria-label={`${product.name} wishlist`} onClick={() => {
+  return <button type="button" className={labelled ? 'button secondary' : 'wish-button icon-button'} aria-pressed={saved} aria-label={labelled ? 'Add to Wishlist' : `${product.name} wishlist`} onClick={() => {
     dispatch({ type: 'wish', slug: product.slug })
     notify(saved ? 'Removed from wishlist.' : 'Added to your favourites.')
-  }}><Heart size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />{labelled && (saved ? 'Saved to Wishlist' : 'Add to Wishlist')}</button>
+  }}><Heart size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />{labelled && 'Add to Wishlist'}</button>
 }
 export function ProductPrice({ product, className = '' }) {
   const { day } = useShopping()

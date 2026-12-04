@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m as motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
 import { Button, FeatureHero, ProductCard } from './components'
 import { IceCreamPreview } from './builder'

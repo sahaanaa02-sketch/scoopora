@@ -284,10 +284,12 @@ const methods = ['pickup', 'delivery']
 export function quoteSignature(quote) {
   return JSON.stringify([quote.subtotal, quote.discount, quote.delivery, quote.dailySlug, quote.pointsRedeemed, quote.couponPaused, quote.rewardMessage])
 }
-export function makeOrder(state, { id, date, fulfilment, day, expectedQuote }) {
+export const cartSignature = lines => JSON.stringify(lines.map(({ id, quantity }) => [id, quantity]).sort(([a], [b]) => a.localeCompare(b)))
+export function makeOrder(state, { id, date, fulfilment, day, expectedQuote, expectedCart }) {
   if (!validOrderId(id) || !validDate(date) || !methods.includes(fulfilment) || !state.lines.length) return null
   const lines = state.lines.map(line => makeLine(line, line?.quantity))
   if (lines.some(line => !line || !describeLine(line)?.available)) return null
+  if (expectedCart && expectedCart !== cartSignature(lines)) return null
   const quote = cartQuote({ ...state, lines }, fulfilment, day ?? localDateKey(new Date(date)))
   if (expectedQuote && expectedQuote !== quoteSignature(quote)) return null
   if (state.reward && !quote.pointsRedeemed && !quote.dailyDiscount) return null
@@ -348,9 +350,12 @@ export function loadShopping(storage) {
     return emptyShopping()
   }
 }
-export function saveShopping(storage, { lines, wishlist, coupon, orders, reward, loyalty }) {
+export function serializeShopping({ lines, wishlist, coupon, orders, reward, loyalty }) {
+  return JSON.stringify({ version: 2, lines, wishlist, coupon, orders, reward, loyalty })
+}
+export function saveShopping(storage, state) {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, lines, wishlist, coupon, orders, reward, loyalty }))
+    storage.setItem(STORAGE_KEY, serializeShopping(state))
     return true
   } catch {
     return false
