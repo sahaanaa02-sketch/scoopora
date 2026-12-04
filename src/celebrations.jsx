@@ -1,5 +1,4 @@
-import React, { useId, useRef, useState } from 'react'
-import { m as motion, useReducedMotion } from 'framer-motion'
+import React, { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Gift, RotateCcw } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, FeatureHero, Quantity } from './components'
@@ -7,46 +6,9 @@ import { blankGift, boxExtras, boxSizes, CARD_PRICE, giftBreakdown, giftPrice, l
 import { formatPrice } from './catalogue'
 import { scoopFlavours } from './shopping'
 import { useShopping } from './shopping-context'
+import { GiftPreview } from './builder-previews'
 
 const giftSteps = ['Box size', 'Flavours', 'Packaging', 'Occasion', 'Greeting card', 'Extras']
-function GiftPreview({ gift }) {
-  const id = useId()
-  const reduced = useReducedMotion()
-  const style = packaging[gift.packaging]
-  const columns = gift.flavours.length === 4 ? 2 : 3
-  const rows = Math.ceil(gift.flavours.length / columns)
-  const label = [boxSizes[gift.size].name, style.name + ' packaging', ...gift.flavours.map(value => scoopFlavours[value]?.name || 'empty slot'),
-    ...(gift.card !== null ? [occasions[gift.occasion].messages[gift.card]] : []), ...gift.extras.map(key => boxExtras[key].name)].join(', ')
-  return <svg className="gift-preview" viewBox="0 0 440 417" role="img" aria-label={label}>
-    <defs><pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 6v8M6 10h8" stroke="#fff7e9" strokeWidth="1.3" opacity=".72" /></pattern></defs>
-    <circle cx="220" cy="200" r="173" fill="#fff7e7" />
-    <path d="M54 71l6 12 12 6-12 6-6 12-6-12-12-6 12-6ZM381 244l5 9 9 5-9 5-5 9-5-9-9-5 9-5Z" fill="#b34668" opacity=".7" />
-    <ellipse cx="226" cy="366" rx="160" ry="22" fill="#6c3954" opacity=".14" />
-    <motion.rect x="78" y="52" width="290" height="309" rx="24" animate={{ fill: style.color }} transition={{ duration: reduced ? 0 : .3 }} stroke="#795344" strokeWidth="2" />
-    <rect x="79" y="53" width="288" height="307" rx="24" fill={`url(#${id})`} />
-    <rect x="95" y="72" width="256" height="267" rx="18" fill="#a56c64" opacity=".34" />
-    <rect x="101" y="78" width="244" height="251" rx="15" fill="#fff6e7" />
-    <g role="presentation">{gift.flavours.map((key, index) => {
-      const flavour = scoopFlavours[key]
-      const x = 223 + (index % columns - (columns - 1) / 2) * 72
-      const y = 202 + (Math.floor(index / columns) - (rows - 1) / 2) * 72
-      return <g key={index} transform={`translate(${x} ${y})`}>
-        <circle cy="3" r="30" fill="#634236" opacity=".2" />
-        <circle r="29" fill="#fef8e9" stroke="#b88772" />
-        <motion.circle r="24" animate={{ fill: flavour?.color ?? '#eddfd3' }} transition={{ duration: reduced ? 0 : .25 }} />
-        <path d="M-21 3a22 22 0 0 0 42 0" fill="none" stroke="#4a2c24" strokeOpacity=".13" strokeWidth="2" />
-        <path d="M-17-11q15-16 30-6" fill="none" stroke="#fff9eb" strokeOpacity=".7" strokeWidth="2" strokeLinecap="round" />
-        {flavour && <><path d="M-16 2C-18-10-5-18 8-15M-9 10q8-11 19-7q7 4 3 11" fill="none" stroke={flavour.fleck} strokeOpacity=".44" strokeWidth="2" strokeLinecap="round" /><path d="M-11-9h2m6 4h3m6-7h2m5 5h2m-23 18h3m9 6h2" stroke={flavour.fleck} strokeWidth="2" strokeLinecap="round" /></>}
-      </g>
-    })}</g>
-    {gift.card !== null && <motion.g initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transform="translate(30 259) rotate(-12)">
-      <rect width="93" height="67" rx="6" fill="#fff5db" stroke="#a67555" strokeWidth="2" /><path d="M0 4l46 33L93 4M12 55l20-15m47 15L59 40" fill="none" stroke="#cc9d78" strokeWidth="2" /><circle cx="46" cy="34" r="10" fill="#a54664" />
-    </motion.g>}
-    {gift.extras.map((key, index) => <g key={key} transform={`translate(${102 + index * 72} 344)`}>
-      <rect width="61" height="30" rx="5" fill={{ wafers: '#d69c71', brownies: '#89534a', sprinkles: '#c48db5' }[key]} stroke="#835044" /><path d="M9 11h43m-31 7h19" stroke="#fff6dd" opacity=".84" />
-    </g>)}
-  </svg>
-}
 export function GiftBuilder() {
   const [params] = useSearchParams()
   const edit = params.get('edit')

@@ -10,21 +10,20 @@ import { dailyProduct, dailyUnitDiscount } from './engagement'
 export function Button({ to, children, className = '', secondary = false, state }) {
   return <Link className={`button ${secondary ? 'secondary' : ''} ${className}`} to={to} state={state}>{children}<ArrowRight size={17} aria-hidden="true" /></Link>
 }
-export function Photo({ name, alt, eager = false, className = '' }) {
+export function Photo(props) {
+  return <PhotoImage key={props.name} {...props} />
+}
+function PhotoImage({ name, alt, eager = false, className = '' }) {
   const hero = name === 'hero'
-  return <img className={className} src={`/images/${name}.webp`}
-    width={hero ? 1450 : 308} height={hero ? 967 : 308}
-    srcSet={hero ? '/images/hero-small.webp 760w, /images/hero.webp 1450w' : undefined}
+  const squareSize = name.startsWith('product-') ? 384 : 308
+  const [failed, setFailed] = useState(false)
+  return <img className={failed ? `${className} photo-fallback`.trim() : className} src={failed ? '/scoop.svg' : `/images/${name}.webp`}
+    width={hero ? 1450 : squareSize} height={hero ? 967 : squareSize}
+    srcSet={hero && !failed ? '/images/hero-small.webp 760w, /images/hero.webp 1450w' : undefined}
     sizes={hero ? '(max-width: 760px) 100vw, 51vw' : undefined}
-    alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={hero ? 'high' : undefined}
-    onError={event => {
-      const img = event.currentTarget
-      if (img.getAttribute('src') === '/scoop.svg') return
-      img.removeAttribute('srcset')
-      img.src = '/scoop.svg'
-      img.alt = alt ? `Image unavailable for ${alt.charAt(0).toLowerCase() + alt.slice(1)}` : ''
-      img.classList.add('photo-fallback')
-    }} />
+    alt={failed && alt ? `Image unavailable for ${alt.charAt(0).toLowerCase() + alt.slice(1)}` : alt}
+    loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={hero ? 'high' : undefined}
+    onError={failed ? undefined : () => setFailed(true)} />
 }
 export function Heading({ label, title, children }) {
   return <div className="section-heading"><div className="eyebrow">✦ &nbsp; {label}</div><h2>{title}</h2>{children && <p>{children}</p>}</div>

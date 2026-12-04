@@ -91,7 +91,7 @@ main:focus { outline: 0; }
 .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(14px, 2vw, 28px); }
 .product-card { min-width: 0; background: #fffdf7; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
 .product-photo { position: relative; overflow: hidden; background: #f5dfd4; }
-.product-photo img { aspect-ratio: 1.38; object-fit: cover; transition: scale .3s; }
+.product-photo img { aspect-ratio: 1; object-fit: cover; transition: scale .3s; }
 .product-photo > span { position: absolute; top: 11px; left: 11px; padding: 4px 11px; background: #fffaf1; border-radius: 40px; font-weight: 600; font-size: .72rem; }
 .product-copy { padding: clamp(14px, 2vw, 23px); display: flex; flex-direction: column; flex: 1; }
 .product-copy h3 { margin: .4rem 0 .55rem; }
@@ -125,6 +125,9 @@ footer { background: #4a2c24; color: #fff5e6; padding: 49px 0 18px; }
 .copyright { margin-top: 36px; border-top: 1px solid #fff5e66b; padding: 14px 0 0; font-size: .8rem; }
 .page-title { background: #f8c2cf; padding: clamp(45px, 7vw, 90px) 0; border-radius: 0 0 48% 50% / 0 0 7% 10%; }
 .page-title h1 { margin: 8px 0 12px; }
+.menu-title { padding-block: clamp(27px, 4vw, 58px); }
+.menu-title h1 { font-size: clamp(2.7rem, 5.5vw, 5rem); }
+.menu-section { padding-top: clamp(20px, 3vw, 40px); }
 .filters { display: grid; grid-template-columns: 1.6fr repeat(5,minmax(0,1fr)); gap: 13px; background: #fff1e4; border-radius: 15px; padding: clamp(14px, 2vw, 25px); }
 label { min-width: 0; display: block; font-size: .83rem; font-weight: 600; }
 .filters > div { min-width: 0; }

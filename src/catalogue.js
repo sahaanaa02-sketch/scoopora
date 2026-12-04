@@ -32,19 +32,19 @@ const entries = [
     ['Classic Vanilla','vanilla',280,1], ['Belgian Chocolate','chocolate',380,1],
     ['Strawberry Bliss','strawberry',350,1], ['Pistachio Dream','pistachio',430,1],
     ['Mango Magic','mango',370,3], ['Blueberry Cloud','blueberry',400,1],
-    ['Cookies and Cream','cookie',390], ['Salted Caramel','caramel',370,0,'vanilla'],
-    ['Mint Chocolate','mint',390,0,'cookie'], ['Coconut Cream','coconut',340,0,'vanilla'],
-    ['Coffee Crunch','coffee',400,0,'chocolate'], ['Raspberry Swirl','raspberry',390,0,'strawberry'],
+    ['Cookies and Cream','cookie',390], ['Salted Caramel','caramel',370],
+    ['Mint Chocolate','mint',390], ['Coconut Cream','coconut',340],
+    ['Coffee Crunch','coffee',400], ['Raspberry Swirl','raspberry',390],
   ],
   [
     ['Vanilla Crunch Cone','vanilla',390], ['Chocolate Delight Cone','chocolate',490],
-    ['Strawberry Swirl Cone','strawberry',480,1,'cone'], ['Pistachio Waffle Cone','pistachio',560],
+    ['Strawberry Swirl Cone','strawberry',480,1], ['Pistachio Waffle Cone','pistachio',560],
     ['Mango Sunshine Cone','mango',530,2], ['Triple Scoop Rainbow Cone','rainbow',740,1],
   ],
   [
-    ['Chocolate Fudge Sundae','chocolate',850,1], ['Strawberry Paradise','strawberry',790,0,'seasonal'],
+    ['Chocolate Fudge Sundae','chocolate',850,1], ['Strawberry Paradise','strawberry',790],
     ['Caramel Crunch Sundae','caramel',820], ['Banana Split','banana',990],
-    ['Brownie Bliss','chocolate',1090], ['Tropical Mango Sundae','mango',920,3,'seasonal'],
+    ['Brownie Bliss','chocolate',1090], ['Tropical Mango Sundae','mango',920,3],
   ],
   [
     ['Classic Vanilla Shake','vanilla',590], ['Chocolate Dream Shake','chocolate',740],
@@ -64,23 +64,59 @@ const additions = {
   scoops: [], cones: ['waffle cone (wheat, egg)'], sundaes: ['whipped cream'],
   shakes: ['milk'], cakes: ['sponge (wheat, egg)'], gifts: [],
 }
+const originalPhotos = {
+  'strawberry-bliss': 'strawberry',
+  'cookies-and-cream': 'cookie',
+  'strawberry-swirl-cone': 'cone',
+  'strawberry-shake': 'shake',
+  'strawberry-dream-cake': 'cake',
+}
 const imageDescriptions = {
-  cone: 'Strawberry ice cream in a waffle cone', vanilla: 'Vanilla ice cream scoop',
-  chocolate: 'Chocolate ice cream scoop', strawberry: 'Strawberry ice cream scoop',
-  pistachio: 'Pistachio ice cream scoop', mango: 'Mango ice cream scoop',
-  blueberry: 'Blueberry ice cream scoop', cookie: 'Chocolate cookie ice cream scoop',
-  rainbow: 'Three colourful scoops stacked in a waffle cone', sundae: 'Ice cream sundae in a glass',
-  seasonal: 'Fruit-topped ice cream sundae', shake: 'Pink milkshake in a tall glass',
-  cake: 'Layered strawberry ice cream cake', gift: 'Assorted ice cream tubs in a gift box',
+  'classic-vanilla': 'A scoop of vanilla bean ice cream',
+  'belgian-chocolate': 'A scoop of Belgian chocolate ice cream',
+  'strawberry-bliss': 'A scoop of strawberry ice cream beside a strawberry',
+  'pistachio-dream': 'A scoop of pistachio ice cream beside pistachios',
+  'mango-magic': 'A scoop of mango ice cream beside mango cubes',
+  'blueberry-cloud': 'A scoop of blueberry ice cream beside blueberries',
+  'cookies-and-cream': 'A scoop of cookies and cream ice cream beside a sandwich cookie',
+  'salted-caramel': 'A scoop of salted caramel ice cream with a caramel ribbon',
+  'mint-chocolate': 'A scoop of mint ice cream with dark chocolate chips',
+  'coconut-cream': 'A scoop of coconut ice cream beside coconut',
+  'coffee-crunch': 'A scoop of coffee ice cream with coffee beans',
+  'raspberry-swirl': 'A scoop of raspberry ripple ice cream beside fresh raspberries',
+  'vanilla-crunch-cone': 'Vanilla ice cream with crunchy crumbs in a waffle cone',
+  'chocolate-delight-cone': 'Chocolate ice cream in a waffle cone',
+  'strawberry-swirl-cone': 'Strawberry ice cream in a waffle cone',
+  'pistachio-waffle-cone': 'Pistachio ice cream in a waffle cone',
+  'mango-sunshine-cone': 'Mango ice cream in a waffle cone',
+  'triple-scoop-rainbow-cone': 'Pink, yellow and cream scoops stacked in a waffle cone',
+  'chocolate-fudge-sundae': 'Chocolate ice cream sundae with fudge',
+  'strawberry-paradise': 'Strawberry sundae with whipped cream and strawberries',
+  'caramel-crunch-sundae': 'Caramel sundae with a crunchy topping',
+  'banana-split': 'Banana split with vanilla ice cream and fudge',
+  'brownie-bliss': 'Chocolate ice cream sundae topped with brownie pieces',
+  'tropical-mango-sundae': 'Mango sundae topped with mango cubes',
+  'classic-vanilla-shake': 'Vanilla milkshake in a tall glass',
+  'chocolate-dream-shake': 'Chocolate milkshake with a chocolate drizzle',
+  'strawberry-shake': 'Pink strawberry milkshake in a tall glass',
+  'chocolate-cookie-shake': 'Milkshake with crushed chocolate sandwich cookies',
+  'mango-shake': 'Yellow mango milkshake beside mango cubes',
+  'coffee-cream-shake': 'Coffee milkshake beside coffee beans',
+  'chocolate-celebration-cake': 'Layered chocolate ice cream celebration cake',
+  'strawberry-dream-cake': 'Layered strawberry ice cream cake',
+  'rainbow-party-cake': 'Ice cream party cake with pink, yellow and cream layers',
+  'sweet-moments-box': 'An open gift box of vanilla ice cream mini tubs',
+  'family-scoop-box': 'An open gift box of chocolate ice cream mini tubs',
+  'celebration-collection': 'An open gift box with pink, yellow and cream ice cream mini tubs',
 }
 export const products = entries.flatMap((group, index) => {
-  const [category, categoryName, categoryImage] = categories[index]
-  return group.map(([name, flavour, price, flags = 0, photo]) => {
+  const [category, categoryName] = categories[index]
+  return group.map(([name, flavour, price, flags = 0]) => {
     const slug = name.toLowerCase().replaceAll(' ', '-')
     const [ingredient, description] = recipes[flavour]
     const wheat = ['cones', 'cakes'].includes(category) || flavour === 'cookie' || name === 'Brownie Bliss'
     const egg = ['cones', 'cakes'].includes(category) || name === 'Brownie Bliss'
-    const image = photo ?? (category === 'scoops' ? flavour : category === 'cones' ? 'rainbow' : categoryImage)
+    const image = originalPhotos[slug] ?? 'product-' + slug
     const extras = name === 'Brownie Bliss' ? ['brownie (wheat, egg)'] : []
     return {
       id: slug, slug, name, category, categoryName, flavour, price, description,
@@ -90,7 +126,7 @@ export const products = entries.flatMap((group, index) => {
         shakes: 'Blended with milk for a thick shake.', cakes: 'Layered with sponge for sharing.',
         gifts: 'Packed in illustrated mini tubs for sharing.',
       }[category]}`,
-      image, alt: imageDescriptions[image], ingredients: ['cream', 'sugar', ingredient, ...additions[category], ...extras],
+      image, alt: imageDescriptions[slug], ingredients: ['cream', 'sugar', ingredient, ...additions[category], ...extras],
       allergens: ['milk', ...(wheat ? ['wheat'] : []), ...(egg ? ['egg'] : []), ...(flavour === 'pistachio' ? ['tree nuts (pistachio)'] : [])],
       dietary: ['Illustrative recipe contains dairy'],
       featured: Boolean(flags & 1), seasonal: Boolean(flags & 2), available: true,

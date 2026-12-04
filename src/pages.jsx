@@ -27,7 +27,7 @@ export function MenuPage() {
     else next.delete(key)
     setParams(next, { replace })
   }
-  return <><section className="page-title"><div className="wrap"><div className="eyebrow">✦ &nbsp; The Scoopora menu</div><h1>Find your flavour.</h1><p>Scoops, cones and everything in between.</p></div></section><section className="wrap section menu-section" aria-label="Product catalogue"><ProductFilters params={params} update={update} /><p className="product-count" role="status">{items.length} {items.length === 1 ? 'product' : 'products'}</p>{items.length ? <CardGrid items={items} /> : <div className="empty"><h2>No scoops found.</h2><p>Try a different search or clear the filters to see the full menu.</p><button className="button" type="button" onClick={() => update()}>Clear Filters</button></div>}</section></>
+  return <><section className="page-title menu-title"><div className="wrap"><div className="eyebrow">✦ &nbsp; The Scoopora menu</div><h1>Find your flavour.</h1><p>Scoops, cones and everything in between.</p></div></section><section className="wrap section menu-section" aria-label="Product catalogue"><ProductFilters params={params} update={update} /><p className="product-count" role="status">{items.length} {items.length === 1 ? 'product' : 'products'}</p>{items.length ? <CardGrid items={items} /> : <div className="empty"><h2>No scoops found.</h2><p>Try a different search or clear the filters to see the full menu.</p><button className="button" type="button" onClick={() => update()}>Clear Filters</button></div>}</section></>
 }
 export function Product() {
   const { slug } = useParams()

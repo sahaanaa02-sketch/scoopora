@@ -109,9 +109,15 @@ Secondary screens load by route. Photos reserve space before decoding, and the h
 
 These are production build sizes, rather than measurements of loading speed on a deployed site.
 
+### Pre-deployment visual audit
+
+Production-preview screenshots show the updated [homepage](docs/audit/homepage.jpg), [menu](docs/audit/menu.jpg), [product detail](docs/audit/product-detail.jpg), [ice cream builder](docs/audit/ice-cream-builder.jpg), [gift box builder](docs/audit/gift-box-builder.jpg), [cart](docs/audit/cart.jpg), and [checkout](docs/audit/checkout.jpg).
+
 ## Asset sources
 
-The original hero and the 16 dessert, ingredient and preparation images in `public/images/` were generated for Scoopora with OpenAI ImageGen and stored as local WebP files. Many catalogue items share representative photography by dessert type or flavour. The SVG branding and the 1200 × 630 sharing card are original compositions using the existing mark, fonts and hero photo. The README screenshots were captured from the local production build in Chrome. Fredoka and Poppins are supplied by Fontsource under the SIL Open Font License, with notices in the installed font packages. [Project license](LICENSE)
+The original editorial images and the 31 additional product photos in `public/images/` were generated for Scoopora with OpenAI ImageGen and stored as local WebP files. Each of the 36 catalogue products has its own illustrative photo matched to its flavour and serving style. Custom order thumbnails use the saved scoop or gift-box configuration. The SVG branding and the 1200 × 630 sharing card use the existing mark, fonts and hero photo. The README screenshots were captured from the local production build in Chrome. Fredoka and Poppins are supplied by Fontsource under the SIL Open Font License, with notices in the installed font packages. [Project license](LICENSE)
+
+The new catalogue photos were generated with the built-in ImageGen tool. The prompts specified square, isolated catalogue photos with pastel studio backgrounds and realistic food textures. The sheets covered individual scoops and cones, sundaes and shakes, chocolate and rainbow cakes, and flavour-matched gift boxes. Separate prompts required freestanding scoops without cones and a strawberry sundae with visibly pink strawberry ice cream. Selected tiles were exported as 384 × 384 WebP files.
 
 ## Deployment preparation
 

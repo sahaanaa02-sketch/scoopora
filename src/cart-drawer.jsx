@@ -6,6 +6,16 @@ import { Button, Photo, Quantity } from './components'
 import { formatPrice } from './catalogue'
 import { cartQuote, describeLine } from './shopping'
 import { useShopping } from './shopping-context'
+import { GiftPreview, IceCreamPreview } from './builder-previews'
+
+export function LineImage({ line, item, decorative = false }) {
+  if (line.type === 'custom' || line.type === 'gift') {
+    return <div className={`line-preview line-preview-${line.type}`} aria-hidden={decorative || undefined}>
+      {line.type === 'custom' ? <IceCreamPreview custom={line.custom} /> : <GiftPreview gift={line.gift} />}
+    </div>
+  }
+  return item?.image ? <Photo name={item.image} alt={decorative ? '' : item.alt} /> : <img src="/scoop.svg" width="64" height="64" alt={decorative ? '' : 'Archived item'} />
+}
 
 export function ShopEmpty({ icon: Icon = ShoppingBag, title, children }) {
   return <div className="wrap empty shop-empty"><Icon size={54} strokeWidth={1.4} aria-hidden="true" /><h2>{title}</h2><p>{children}</p><Button to="/menu">Explore Menu</Button></div>
@@ -19,7 +29,7 @@ export function CartLines({ lines, editable = false, drawer = false, snapshot = 
     const price = snapshot ? line.price : item.price
     const savings = line.type === 'product' && line.slug === quote?.dailySlug ? quote.dailyDiscount : 0
     return <li className="cart-line" key={line.id}>
-      {item.image ? <Photo name={item.image} alt={item.alt} /> : current ? <Photo name="rainbow" alt="Three scoops in a waffle cone" /> : <img src="/scoop.svg" alt="" />}
+      <LineImage line={line} item={current} />
       <div className="line-copy">
         <h3>{line.type === 'product' && current ? <Link to={'/product/' + line.slug}>{item.name}</Link> : item.name}</h3>
         <p>{item.summary}</p>

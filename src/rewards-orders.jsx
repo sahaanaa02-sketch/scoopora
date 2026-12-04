@@ -2,9 +2,9 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { m as motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Gift, IceCreamCone } from 'lucide-react'
-import { Button, FeatureHero, Photo } from './components'
+import { Button, FeatureHero } from './components'
 import { methodNames, MoneySummary, orderDate } from './shopping-pages'
-import { CartLines } from './cart-drawer'
+import { CartLines, LineImage } from './cart-drawer'
 import { filterOrders } from './engagement'
 import { formatPrice } from './catalogue'
 import { describeLine, membership, reorderPlan, REWARDS, rewardIssue } from './shopping'
@@ -69,7 +69,7 @@ function HistoryItem({ order }) {
     }
   }
   return <article className="history-order">
-    <header><div className="history-thumbs" aria-hidden="true">{order.lines.slice(0, 2).map(line => <Photo name={describeLine(line)?.image ?? 'rainbow'} alt="" key={line.id} />)}</div>
+    <header><div className="history-thumbs" aria-hidden="true">{order.lines.slice(0, 2).map(line => <LineImage line={line} item={describeLine(line)} decorative key={line.id} />)}</div>
       <div><div className="eyebrow">Demo order · {methodNames[order.fulfilment]}</div><h2>{formatPrice(order.total)}</h2><p>{orderDate(order.date)}</p><p className="order-id">{order.id}</p></div>
       <div className="actions">
         <button type="button" className="button secondary" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>View Order Details<ChevronDown size={17} /></button>

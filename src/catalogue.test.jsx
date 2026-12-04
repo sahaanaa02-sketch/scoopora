@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import React from 'react'
 import { products, categories, getProduct, relatedProducts, filterProducts, formatPrice, validateContact } from './catalogue'
 import { Product } from './pages'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 const filter = query => filterProducts(new URLSearchParams(query))
 describe('catalogue', () => {
@@ -24,6 +24,24 @@ describe('catalogue', () => {
   })
   it('assigns unique IDs and slugs', () => {
     for (const field of ['id', 'slug']) expect(new Set(products.map(product => product[field])).size).toBe(products.length)
+  })
+  it('uses distinct product-specific image mappings and alt text across the catalogue', () => {
+    expect(new Set(products.map(product => product.image)).size).toBe(products.length)
+    expect(new Set(products.map(product => product.alt)).size).toBe(products.length)
+    for (const product of products.filter(item => item.image.startsWith('product-'))) {
+      expect(product.image).toBe('product-' + product.slug)
+    }
+  })
+  it('resolves case-sensitive WebP paths with valid container signatures', () => {
+    const folder = new URL('../public/images/', import.meta.url)
+    const files = new Set(readdirSync(folder))
+    for (const { image } of products) {
+      const file = image + '.webp'
+      expect(files.has(file), file).toBe(true)
+      const bytes = readFileSync(new URL(file, folder))
+      expect(bytes.toString('ascii', 0, 4)).toBe('RIFF')
+      expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
+    }
   })
   it('finds products by slug', () => expect(getProduct('mango-magic')?.name).toBe('Mango Magic'))
   it('finds related products, prioritising the same flavour', () => {
