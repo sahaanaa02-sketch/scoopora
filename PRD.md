@@ -14,9 +14,13 @@ Scoopora is a fictional ice cream storefront for exploring polished, accessible 
 
 ## Phase 2 — Interactive Shopping
 
-- Add a scoop builder with configurable scoops, cones and toppings, live LKR pricing and a review step.
-- Add cart quantity and removal controls, a wishlist and a checkout simulation with price breakdown and confirmation.
-- Support illustrative discount codes with validation and transparent totals. Use React Context for shared shopping state and LocalStorage for appropriate shopping persistence.
+- `/build-your-own` provides six steps for the base, scoop count, flavours, toppings, sauces and extras, with a layered SVG and live price breakdown. Choose one base, one to three LKR 250 scoops from 12 flavours, up to five toppings, two sauces and three extras. Repeated flavours are supported.
+- `/wishlist` stores unique product slugs and reflects changes on cards and details. `/cart` and the modal drawer support catalogue products and custom configurations. Identical lines merge up to 20 items, and custom lines can be edited in the builder.
+- Cart and checkout support one trimmed, case-insensitive coupon. SCOOP10, SWEET15 and WELCOME20 apply a subtotal-only percentage rounded to integer LKR. FREESHIP waives the LKR 350 simulated delivery fee. Pickup is free.
+- `/checkout` validates required customer details and Sri Lankan phone formats, with conditional delivery fields and a required demo acknowledgement. One simulated payment option collects no credentials. Successful checkout creates a snapshot before clearing the cart and coupon.
+- `/order-confirmation/:orderId` restores the local demonstration snapshot, including ID, date, products, configurations, quantities, fulfilment and totals. Missing IDs have a recovery screen. Phase 3 will introduce the order history interface and rewards.
+- React Context shares shopping state. Versioned LocalStorage stores validated cart lines, wishlist slugs, the coupon and up to 50 non-personal snapshots. Cart prices are derived from the current catalogue and builder rules. Checkout details are never saved or transmitted. Storage is browser-local and user-editable.
+- Acceptance includes the original catalogue suite, automated tests for shopping rules, validation and persistence, a production build and responsive and keyboard checks. Existing Phase 1 routes and shareable menu filters remain supported.
 
 ## Phase 3 — Discovery, Rewards and Celebrations
 

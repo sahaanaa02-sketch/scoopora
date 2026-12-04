@@ -128,7 +128,7 @@ footer { background: #4a2c24; color: #fff5e6; padding: 49px 0 18px; }
 .filters { display: grid; grid-template-columns: 1.6fr repeat(5,minmax(0,1fr)); gap: 13px; background: #fff1e4; border-radius: 15px; padding: clamp(14px, 2vw, 25px); }
 label { min-width: 0; display: block; font-size: .83rem; font-weight: 600; }
 .filters > div { min-width: 0; }
-input:not([type=checkbox]),select,textarea { display: block; margin-top: 5px; min-height: 46px; width: 100%; padding: 9px 10px; border: 1px solid #a88e80; border-radius: 8px; background: #fffdf8; font: 400 .85rem var(--font-body); }
+input:not([type=checkbox],[type=radio]),select,textarea { display: block; margin-top: 5px; min-height: 46px; width: 100%; padding: 9px 10px; border: 1px solid #a88e80; border-radius: 8px; background: #fffdf8; font: 400 .85rem var(--font-body); }
 #product-search { scroll-margin-top: 110px; }
 .filter-toggles { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
 .filter-toggles label { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; }
