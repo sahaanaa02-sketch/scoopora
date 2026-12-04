@@ -40,13 +40,35 @@ The Vite production build writes to `dist/`. The included Vercel rewrite support
 
 Each scoop costs LKR 250. Base and add-on prices appear beside the options. Identical products and identical custom configurations merge up to 20 items per cart line. Scoop order is part of the configuration, while add-on selection order is ignored. Pickup is free and delivery is LKR 350 before coupons. SCOOP10, SWEET15 and WELCOME20 discount the product subtotal by 10%, 15% and 20%, rounded to the nearest rupee. FREESHIP waives the delivery fee for delivery orders. Codes are case-insensitive and one applies per order.
 
+## Discovery, gifting and rewards
+
+| Route | What you can do |
+| --- | --- |
+| `/flavour-finder` | Answer six questions and see up to three available catalogue products, with reasons for each match. |
+| `/mystery-scoop` | Set a budget range, scoop count, flavour exclusions and add-on preferences. Reveal a valid custom scoop, add it to the cart or open it in the builder. |
+| `/flavour-of-the-day` | See the featured scoop and its current demo price. |
+| `/rewards` | Review available points, lifetime tier and recent activity, or select an eligible reward. |
+| `/gift-box-builder` | Configure 4, 6 or 9 tubs, packaging, an occasion, an optional preset greeting card and extras. Edit custom boxes from the cart. |
+| `/party-orders` | Compare conceptual event packages, estimate costs for 1–100 guests and complete a local demo enquiry. |
+| `/orders` | Search by ID, sort by date, filter by fulfilment, inspect a previous demo order, or review eligible items before reordering. |
+
+**Flavour Finder.** The quiz first filters unavailable products and enforces the selected budget against catalogue prices. Matching dessert style scores 5, taste and ingredient 4 each, texture 3, and mood 2. Ties use lower catalogue price, then slug. Mystery Scoop uses the same ingredient options and pricing as the ice cream builder. It selects among valid combinations within both budget limits. Exclusions express preferences and carry no allergen assurance.
+
+**Daily promotion.** Available scoop slugs are sorted and rotated by the device’s local calendar date. The discount is 15% per eligible unit, rounded to the nearest LKR. It takes precedence over percentage coupons and selected rewards while the eligible product is in the cart. The cart explains paused offers so they can apply again if eligibility returns. FREESHIP can waive delivery alongside the daily offer or a reward. Checkout rechecks its displayed quote before creating an order. The device date is user-editable and the promotion is unsuitable for production use.
+
+**Scoop Rewards.** Each completed demo order earns one point per full LKR 100 of product spending after discounts, excluding delivery. Lifetime points determine membership at 0, 100, 250 and 500 points. Available points can redeem LKR 100, 250, 600 or 1,200 off for 50, 100, 200 or 350 points respectively. A single reward requires an eligible non-empty cart, sufficient points and an adequate subtotal. The same successful checkout records the order, awards points, spends any redeemed points and clears applied selections.
+
+**Gifting, parties and reorder.** Gift prices comprise the box size, packaging, optional card and extras. Greeting text comes from occasion-specific presets. The gift preview is an original SVG illustration, and existing local photography is reused. Party estimates are guest count times the selected package rate, with package ranges shown as recommendations. Completing the form sends no message and creates no booking. Reorder validates items at current availability and prices, explains changes and asks for confirmation before adding items. It neither places a new order nor copies the old order’s discounts.
+
 ### State and privacy
 
 `src/shopping.js` holds the rule data, reducer, checkout validation and storage normalization. `src/shopping-context.jsx` shares that state and shopping feedback across routes. `src/builder.jsx` renders the six-step builder and SVG preview, with cart, wishlist, checkout and confirmation in `src/shopping-pages.jsx`.
 
-LocalStorage key `scoopora.shopping` uses schema version 1 with `lines`, `wishlist`, `coupon` and up to 50 recent non-personal `orders`. Cart prices are recalculated on load. Snapshots keep the unit prices recorded at checkout. Invalid data is ignored, and changes remain in memory if storage is unavailable. Browser storage can be modified or cleared by users and is unsuitable for secure transaction records. Concurrent tabs can overwrite each other’s stored state, and summaries do not sync across devices. A summary can become unavailable if a referenced catalogue product or builder option is removed in a future release.
+LocalStorage key `scoopora.shopping` uses schema version 2. It keeps `lines`, `wishlist`, `coupon` and up to 50 non-personal `orders`, and adds `reward` plus a `loyalty` object with available and lifetime balances, recent activity and settled order IDs. Version 1 data is validated and migrated on load. Only retained historical snapshots contribute migrated points, once per unique order. The lifetime balance and settlement IDs survive eviction of older order summaries.
 
-Checkout fields are held in the form for validation. Names, emails, phone numbers, addresses and delivery instructions are neither transmitted nor stored. There are no actual charges, orders, deliveries or pickup locations. The custom scoop preview is an original SVG illustration.
+Cart prices derive from the current catalogue and builder rules. Snapshots keep checkout prices and discounts. Invalid data is ignored, and changes remain in memory if storage is unavailable. LocalStorage is browser-local, user-editable and unsuitable for real financial transactions or production loyalty accounting. Concurrent tabs can overwrite each other’s state. Clearing browser data removes the records, and there is no cross-device sync. A historical custom line may become unreadable if a future release removes an option it needs.
+
+Checkout and party enquiry fields are held in their forms for validation. Names, emails, phone numbers, addresses, delivery instructions and optional enquiry messages are neither transmitted nor written to app storage. Gift cards store a preset selection index. There are no actual charges, orders, bookings, deliveries or pickup locations. The scoop and gift previews are original SVG illustrations.
 
 Run `npm test` for the catalogue, shopping and persistence suites and `npm run build` for the production bundle.
 

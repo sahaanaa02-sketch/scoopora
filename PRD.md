@@ -24,9 +24,15 @@ Scoopora is a fictional ice cream storefront for exploring polished, accessible 
 
 ## Phase 3 — Discovery, Rewards and Celebrations
 
-- Add a flavour finder quiz, a mystery scoop recommendation and a flavour-of-the-day feature.
-- Add demo loyalty rewards, a gift box builder, party order enquiries and order history.
-- Carry demo messaging through the discovery and order flows. Use fictional data and define validation, empty states and persistence for each feature.
+- `/flavour-finder` ranks up to three available products by deterministic taste, mood, texture, ingredient and dessert-style scores. Budget is a hard constraint. Explain the result and provide the existing product shopping actions.
+- `/mystery-scoop` selects a valid random builder configuration within the selected budget and scoop count. Honour flavour exclusions and topping or sauce toggles, and offer preview, customization and add-to-cart actions.
+- `/flavour-of-the-day` rotates available scoop products by device-local date and applies a 15% per-unit offer. It takes precedence over percentage coupons and rewards, and can combine with FREESHIP. Show paused offers, recheck the checkout quote and preserve completed prices.
+- `/rewards` earns one point per full LKR 100 of product spending after discounts, excluding delivery. Tier thresholds are 0, 100, 250 and 500 lifetime points. Reward selection requires an eligible cart and balance. Settlement deducts and earns once per order, without lowering the lifetime tier.
+- `/gift-box-builder` supports six steps for 4, 6 or 9 mini tubs, independent flavours, packaging, occasion, preset greeting and extras. Provide an original live SVG preview, current pricing and cart editing for the distinct gift item type.
+- `/party-orders` offers six event types, three conceptual packages and a local enquiry form. Validate contact information, current or future event dates and 1–100 whole guests. Show an illustrative estimate and clear personal data after successful demo submission.
+- `/orders` displays up to 50 demo snapshots with items, totals, fulfilment and points. Search by ID, filter fulfilment and sort by date. Reorder validates current price and availability, explains skipped or changed items and requires confirmation before cart insertion.
+- Migrate the Phase 2 LocalStorage schema to version 2 while retaining valid cart, wishlist, coupon and order records. Only retained historical orders contribute migrated points. Validate stored references and preserve balances when old summaries expire. Checkout and party personal information remain transient. Device-local data is user-editable and unsuitable for production transactions or loyalty accounting.
+- Add Discover navigation and homepage links while preserving shared components, branding and the existing storefront. Acceptance includes automated rules and migration tests, a production build, Chrome verification at the seven specified widths and regression checks.
 
 ## Phase 4 — Release Refinement
 

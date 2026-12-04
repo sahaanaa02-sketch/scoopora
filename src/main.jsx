@@ -1,24 +1,45 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
-import { ArrowRight, Heart, Search, ShoppingBag, Menu, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Heart, Search, ShoppingBag, Menu, X } from 'lucide-react'
 import '@fontsource-variable/fredoka'
 import '@fontsource/poppins/latin-400.css'
 import '@fontsource/poppins/latin-500.css'
 import '@fontsource/poppins/latin-600.css'
 import './styles.css'
 import { categories, menuUrl } from './catalogue'
-import { Button } from './components'
+import { Button, DailyFeature } from './components'
 import { Home, MenuPage, Product, About, Contact, NotFound } from './pages'
 import { Builder } from './builder'
 import { CartDrawer, CartPage, Checkout, OrderConfirmation, Wishlist } from './shopping-pages'
 import { ShoppingProvider, useShopping } from './shopping-context'
+import { discoverLinks } from './engagement'
 import './shopping.css'
+import './engagement.css'
+
+const GiftBuilder = lazy(() => import('./celebrations').then(module => ({ default: module.GiftBuilder })))
+const PartyOrders = lazy(() => import('./celebrations').then(module => ({ default: module.PartyOrders })))
+const OrderHistory = lazy(() => import('./rewards-orders').then(module => ({ default: module.OrderHistory })))
+const Rewards = lazy(() => import('./rewards-orders').then(module => ({ default: module.Rewards })))
+const FlavourFinder = lazy(() => import('./discovery').then(module => ({ default: module.FlavourFinder })))
+const Mystery = lazy(() => import('./discovery').then(module => ({ default: module.Mystery })))
 
 const links = [['/', 'Home'], ['/menu', 'Menu'], ['/build-your-own', 'Build Your Own'], ['/about', 'About Us'], ['/contact', 'Contact']]
 function Brand() {
   return <Link className="brand" to="/"><img src="/scoop.svg" alt="" width="42" height="42" />Scoopora<span>.</span></Link>
+}
+function DiscoverMenu() {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  const location = useLocation()
+  useEffect(() => setOpen(false), [location])
+  return <div className="discover-menu" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }} onKeyDown={event => {
+    if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false); toggle.current?.focus() }
+  }}>
+    <button ref={toggle} type="button" aria-expanded={open} aria-controls="discover-menu" onClick={() => setOpen(!open)}>Discover <ChevronDown size={15} aria-hidden="true" /></button>
+    <div className="discover-popover" id="discover-menu" hidden={!open}>{discoverLinks.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</div>
+  </div>
 }
 function Header() {
   const [showBanner, setShowBanner] = useState(true)
@@ -46,7 +67,7 @@ function Header() {
     <header className={scrolled ? 'header scrolled' : 'header'} onKeyDown={event => { if (open && event.key === 'Escape') { setOpen(false); toggle.current?.focus() } }}>
       <div className="wrap nav">
         <Brand />
-        <nav aria-label="Main navigation" className="desktop-nav">{navigation}</nav>
+        <nav aria-label="Main navigation" className="desktop-nav">{navigation}<DiscoverMenu /></nav>
         <div className="nav-actions">
           <Link className="icon-button" aria-label="Search products" to="/menu#product-search"><Search size={20} /></Link>
           <Link className="icon-button shop-icon" aria-label={`Wishlist, ${state.wishlist.length} items`} to="/wishlist"><Heart size={20} /><span aria-hidden="true">{state.wishlist.length}</span></Link>
@@ -55,13 +76,13 @@ function Header() {
           <button ref={toggle} className="icon-button nav-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(value => !value)}>{open ? <X /> : <Menu />}</button>
         </div>
       </div>
-      <AnimatePresence>{open && <motion.nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>{navigation}<Link to="/menu">Explore Menu <ArrowRight size={16} /></Link></motion.nav>}</AnimatePresence>
+      <AnimatePresence>{open && <motion.nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>{navigation}<details className="mobile-discover"><summary>Discover</summary>{discoverLinks.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</details><Link to="/menu">Explore Menu <ArrowRight size={16} /></Link></motion.nav>}</AnimatePresence>
     </header>
     <CartDrawer dialog={drawer} onClose={() => cartButton.current?.focus()} />
   </>
 }
 function Footer() {
-  return <footer><div className="wrap footer-grid"><div><Brand /><p>Happiness in Every Scoop.</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}<Link to="/wishlist">Wishlist</Link><Link to="/cart">Cart</Link></nav><nav aria-label="Product categories"><h2>On the menu</h2>{categories.map(([id, name]) => <Link key={id} to={menuUrl({ category: id })}>{name}</Link>)}</nav><div><h2>Made for the portfolio</h2><p>Scoopora is a fictional ice cream storefront. Prices and recipes are illustrative.</p></div></div><div className="wrap copyright">© {new Date().getFullYear()} Scoopora</div></footer>
+  return <footer><div className="wrap footer-grid"><div><Brand /><p>Happiness in Every Scoop.</p><p>Scoopora is a fictional ice cream storefront. Prices and recipes are illustrative.</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>{links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}<Link to="/wishlist">Wishlist</Link><Link to="/cart">Cart</Link></nav><nav aria-label="Product categories"><h2>On the menu</h2>{categories.map(([id, name]) => <Link key={id} to={menuUrl({ category: id })}>{name}</Link>)}</nav><nav aria-label="Discover Scoopora"><h2>Discover</h2>{discoverLinks.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</nav></div><div className="wrap copyright">© {new Date().getFullYear()} Scoopora</div></footer>
 }
 function Layout() {
   const { pathname, hash } = useLocation()
@@ -72,7 +93,7 @@ function Layout() {
       window.scrollTo(0, 0)
     }
   }, [pathname, hash])
-  return <><a className="skip" href="#main">Skip to content</a><Header /><main id="main" tabIndex={-1}><motion.div key={pathname} initial={{ opacity: .85 }} animate={{ opacity: 1 }} transition={{ duration: .22 }}><Outlet /></motion.div></main><Footer /></>
+  return <><a className="skip" href="#main">Skip to content</a><Header /><main id="main" tabIndex={-1}><motion.div key={pathname} initial={{ opacity: .85 }} animate={{ opacity: 1 }} transition={{ duration: .22 }}><Suspense fallback={<p className="wrap section" role="status">Loading…</p>}><Outlet /></Suspense></motion.div></main><Footer /></>
 }
 createRoot(document.getElementById('root')).render(
   <MotionConfig reducedMotion="user"><BrowserRouter><ShoppingProvider><Routes><Route element={<Layout />}>
@@ -82,5 +103,8 @@ createRoot(document.getElementById('root')).render(
     <Route path="build-your-own" element={<Builder />} /><Route path="wishlist" element={<Wishlist />} />
     <Route path="cart" element={<CartPage />} /><Route path="checkout" element={<Checkout />} />
     <Route path="order-confirmation/:orderId" element={<OrderConfirmation />} />
+    <Route path="flavour-finder" element={<FlavourFinder />} /><Route path="mystery-scoop" element={<Mystery />} />
+    <Route path="flavour-of-the-day" element={<DailyFeature />} /><Route path="rewards" element={<Rewards />} />
+    <Route path="gift-box-builder" element={<GiftBuilder />} /><Route path="party-orders" element={<PartyOrders />} /><Route path="orders" element={<OrderHistory />} />
   </Route></Routes></ShoppingProvider></BrowserRouter></MotionConfig>,
 )

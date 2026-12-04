@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, RotateCcw, ShoppingBag } from 'lucide-react'
 import { formatPrice } from './catalogue'
@@ -75,14 +75,15 @@ function Choice({ children, checked, type = 'radio', name, onChange, disabled, c
 }
 export function Builder() {
   const [params] = useSearchParams()
+  const location = useLocation()
   const { state } = useShopping()
   const id = params.get('edit')
   const line = state.lines.find(item => item.id === id && item.type === 'custom')
   if (id && !line) return <div className="wrap empty"><h1>That scoop is gone.</h1><p>Start a fresh creation or return to your cart.</p><div className="actions"><Button to="/build-your-own">Start Building</Button><Button secondary to="/cart">View Cart</Button></div></div>
-  return <BuilderForm key={id || 'new'} line={line} />
+  return <BuilderForm key={id || location.key} line={line} preset={normalizeCustom(location.state?.custom)} />
 }
-function BuilderForm({ line }) {
-  const [custom, setCustom] = useState(() => line?.custom ?? blankCustom())
+function BuilderForm({ line, preset }) {
+  const [custom, setCustom] = useState(() => line?.custom ?? preset ?? blankCustom())
   const [quantity, setQuantity] = useState(line?.quantity ?? 1)
   const [step, setStep] = useState(0)
   const [error, setError] = useState('')
